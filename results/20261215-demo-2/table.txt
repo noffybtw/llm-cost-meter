@@ -1,0 +1,39 @@
+Cost from prices.toml, standard rates; unpriced records add nothing to cost USD.
+reported USD = cost the Claude Code CLI reported (API-equivalent, not money paid under a subscription);
+cost where reported = cost USD of only the records that carry a reported cost (- if one of them is unpriced).
+
+model                       records        input       output  cache write   cache read     cost USD     unpriced  cost where reported reported USD
+---------------------------------------------------------------------------------------------------------------------------------------------------
+claude-haiku-5-5                  4         8100         1140         8000       284000       0.0147            0               0.0034       0.0034
+claude-opus-5-5                   1           12         1500         5400        22000       0.0776            0               0.0776       0.0776
+claude-sonnet-5-5                 4          910         1450         5200        34800       0.0376            0               0.0235       0.0235
+gpt-6.1-terra                     2         2308          800            0         8192       0.0067            0                    -            -
+gpt-6.2-sol                       2         6600         1220         6000         6000       0.0410            0                    -            -
+gpt-example-unlisted              1         1200           80            0            0            -            1                    -            -
+total                            14        19130         6190        24600       354992       0.1777            1               0.1045       0.1045
+
+day               records        input       output  cache write   cache read     cost USD     unpriced  cost where reported reported USD
+-----------------------------------------------------------------------------------------------------------------------------------------
+2026-12-10              5         5914         2000         9200        30896       0.0551            0               0.0235       0.0235
+2026-12-11              6        11116         3460        13400       316096       0.1085            0               0.0810       0.0810
+2026-12-12              3         2100          730         2000         8000       0.0141            1               0.0000       0.0000
+total                  14        19130         6190        24600       354992       0.1777            1               0.1045       0.1045
+
+project               records        input       output  cache write   cache read     cost USD     unpriced  cost where reported reported USD
+---------------------------------------------------------------------------------------------------------------------------------------------
+docs-bot                    6         7120         3700        11400       218192       0.1018            0               0.0810       0.0810
+eval-suite                  5         6610         2020         9200        32800       0.0645            0               0.0235       0.0235
+support-triage              3         5400          470         4000       104000       0.0114            1                    -            -
+total                      14        19130         6190        24600       354992       0.1777            1               0.1045       0.1045
+
+Unpriced records: 1
+  samples/openai-responses.jsonl:3  gpt-example-unlisted  model not in the price table
+
+Priced with a caveat: 1
+  samples/anthropic-messages.jsonl:3  claude-sonnet-5-5  inference_geo=us: data residency multiplier not applied
+
+Skipped lines: 1
+  samples/openai-responses.jsonl:4  truncated-last-line: truncated last line skipped
+
+chart written to results/20261215-demo-2/cost.svg
+csv written to results/20261215-demo-2/cost.csv

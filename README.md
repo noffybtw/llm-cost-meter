@@ -41,7 +41,7 @@ aggregate step only adds. No LLM is called anywhere: the tool reads logs and a l
 - Money pinned: the whole price table is a literal in tests/unit/test_prices.py, and the demo CSV must equal the committed raw result byte for byte (tests/unit/test_cli.py)
 - Properties (hypothesis): cost(a + b) = cost(a) + cost(b); cost is never negative; the total of two logs is the sum of their totals
 - Eval: no eval: there is no model output to grade, the tool is arithmetic over logs
-- Cost and latency: no live run; the demo over the synthetic samples comes to $0.153341 [R2] with 1 unpriced record [R3]
+- Cost and latency: no live run; the demo over the synthetic samples comes to $0.177706 [R5] with 1 unpriced record [R6]
 - CI: GitHub Actions, lint + tests, offline, no secrets
 
 ## Failure modes and limits
