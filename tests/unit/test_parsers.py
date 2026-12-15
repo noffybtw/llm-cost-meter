@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 from decimal import Decimal
@@ -82,13 +83,14 @@ def test_unpriced_model_is_never_a_silent_zero(prices):
 @pytest.mark.parametrize(
     ("key", "value", "message"),
     [
-        ("ts", 1797069600000, "bad timestamp"),  # milliseconds, not seconds
+        ("ts", int(dt.datetime(2026, 12, 15, tzinfo=dt.UTC).timestamp()) * 1000, "bad timestamp"),
         ("ts", 10**20, "bad timestamp"),
         ("model", ["claude-sonnet-5-5"], "model is not a string"),
         ("project", {"name": "x"}, "project is not a string"),
     ],
 )
 def test_a_bad_logger_key_skips_the_line_with_a_warning(tmp_path, key, value, message):
+    # a timestamp in milliseconds, a year out of range, a model or project that is not a string
     obj = json.loads((BAD / "cache_anthropic.json").read_text())
     good = json.dumps(obj)
     obj[key] = value
