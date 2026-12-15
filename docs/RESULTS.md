@@ -3,6 +3,9 @@ Every number in README.md comes from a row below. Raw output of each run is in r
 
 | ID | Metric | Value | Unit | Command | Date (UTC) | Environment | Commit | Raw |
 |----|--------|-------|------|---------|------------|-------------|--------|-----|
+| R1 | tests passed | 60 | tests | `pytest -p no:cacheprovider` | 2026-12-15 | E1 | cccfea0 | results/20261215-tests/pytest.txt |
+| R2 | demo total cost of the synthetic samples | 0.153341 | USD | `python -m llm_cost_meter demo --out results/20261215-demo` | 2026-12-15 | E1 | cccfea0 | results/20261215-demo/cost.csv |
+| R3 | demo unpriced records in the synthetic samples | 1 | records | `python -m llm_cost_meter demo --out results/20261215-demo` | 2026-12-15 | E1 | cccfea0 | results/20261215-demo/cost.csv |
 
 ## Environments
 E1: Linux x86_64, 6 vCPU, 11 GB RAM, Python 3.12.3, deps from requirements.lock; no LLM call, no network

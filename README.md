@@ -36,11 +36,11 @@ aggregate step only adds. No LLM is called anywhere: the tool reads logs and a l
 | SVG chart written by hand | matplotlib | no runtime dependency at all | one chart type (stacked bars per day) |
 
 ## How quality is checked
-- Tests: unit, contract (one fixture per log shape) and hypothesis property tests, run with `pytest`; count and date go to docs/RESULTS.md
+- Tests: unit, contract (one fixture per log shape) and hypothesis property tests, run with `pytest`; 60 tests passed [R1]
 - Bad samples (tests/bad_samples/): a model missing from the price table must be listed and fail `--strict` (tests/unit/test_cli.py); cached tokens must be charged once under each shape's rule, one fixture per shape (tests/contract/test_cache_per_shape.py); a truncated last line is skipped with a warning and the rest still add up (tests/unit/test_parsers.py); also a corrupt line in the middle of a file and an OpenAI usage block whose cached tokens exceed its input
 - Properties (hypothesis): cost(a + b) = cost(a) + cost(b); cost is never negative; the total of two logs is the sum of their totals
 - Eval: no eval: there is no model output to grade, the tool is arithmetic over logs
-- Cost and latency: no live run
+- Cost and latency: no live run; the demo over the synthetic samples comes to $0.153341 [R2] with 1 unpriced record [R3]
 - CI: GitHub Actions, lint + tests, offline, no secrets
 
 ## Failure modes and limits
