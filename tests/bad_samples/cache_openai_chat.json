@@ -1,0 +1,19 @@
+{
+  "id": "chatcmpl-example",
+  "object": "chat.completion",
+  "created": 1796119200,
+  "model": "gpt-6.1-terra",
+  "choices": [],
+  "usage": {
+    "prompt_tokens": 6000,
+    "completion_tokens": 300,
+    "total_tokens": 6300,
+    "prompt_tokens_details": {
+      "cached_tokens": 5000,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

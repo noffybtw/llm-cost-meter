@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="340" viewBox="0 0 508 340" font-family="monospace" font-size="12">
+<rect width="508" height="340" fill="#ffffff"/>
+<text x="80" y="24" font-size="14">Cost per day by model, USD</text>
+<line x1="76" y1="268" x2="340" y2="268" stroke="#333333"/>
+<text x="72" y="52" text-anchor="end">0.0890</text>
+<text x="72" y="268" text-anchor="end">0</text>
+<rect x="94" y="198.75" width="56" height="69.25" fill="#f28e2b"><title>2026-12-10 gpt-6.2-sol: 0.0280</title></rect>
+<rect x="94" y="152.51" width="56" height="46.25" fill="#59a14f"><title>2026-12-10 claude-sonnet-5-5: 0.0187</title></rect>
+<rect x="94" y="151.95" width="56" height="0.56" fill="#e15759"><title>2026-12-10 claude-haiku-5-5: 0.0002</title></rect>
+<rect x="94" y="143.64" width="56" height="8.31" fill="#76b7b2"><title>2026-12-10 gpt-6.1-terra: 0.0034</title></rect>
+<text x="122" y="284" text-anchor="middle">12-10</text>
+<text x="122" y="139.64" text-anchor="middle">0.0503</text>
+<rect x="178" y="116.03" width="56" height="151.97" fill="#4e79a7"><title>2026-12-11 claude-opus-5-5: 0.0614</title></rect>
+<rect x="178" y="83.88" width="56" height="32.15" fill="#f28e2b"><title>2026-12-11 gpt-6.2-sol: 0.0130</title></rect>
+<rect x="178" y="56.31" width="56" height="27.58" fill="#e15759"><title>2026-12-11 claude-haiku-5-5: 0.0112</title></rect>
+<rect x="178" y="48.00" width="56" height="8.31" fill="#76b7b2"><title>2026-12-11 gpt-6.1-terra: 0.0034</title></rect>
+<text x="206" y="284" text-anchor="middle">12-11</text>
+<text x="206" y="44.00" text-anchor="middle">0.0890</text>
+<rect x="262" y="233.13" width="56" height="34.87" fill="#59a14f"><title>2026-12-12 claude-sonnet-5-5: 0.0141</title></rect>
+<text x="290" y="284" text-anchor="middle">12-12</text>
+<text x="290" y="229.13" text-anchor="middle">0.0141</text>
+<rect x="356" y="48" width="10" height="10" fill="#4e79a7"/>
+<text x="372" y="58">claude-opus-5-5</text>
+<rect x="356" y="66" width="10" height="10" fill="#f28e2b"/>
+<text x="372" y="76">gpt-6.2-sol</text>
+<rect x="356" y="84" width="10" height="10" fill="#59a14f"/>
+<text x="372" y="94">claude-sonnet-5-5</text>
+<rect x="356" y="102" width="10" height="10" fill="#e15759"/>
+<text x="372" y="112">claude-haiku-5-5</text>
+<rect x="356" y="120" width="10" height="10" fill="#76b7b2"/>
+<text x="372" y="130">gpt-6.1-terra</text>
+<text x="80" y="308">1 unpriced record(s) not in the bars; see the table</text>
+</svg>

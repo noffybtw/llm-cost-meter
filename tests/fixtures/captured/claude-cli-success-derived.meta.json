@@ -1,0 +1,18 @@
+{
+  "origin": "derived from claude-cli-error-auth.json (same keys); values of a successful call NOT SEEN LIVE",
+  "changed": [
+    "is_error",
+    "result",
+    "terminal_reason",
+    "stop_reason",
+    "duration_ms",
+    "duration_api_ms",
+    "total_cost_usd",
+    "usage.input_tokens",
+    "usage.output_tokens",
+    "usage.cache_creation_input_tokens",
+    "usage.cache_read_input_tokens"
+  ],
+  "date": "2026-12-15",
+  "tool_version": "claude CLI 2.1.299"
+}

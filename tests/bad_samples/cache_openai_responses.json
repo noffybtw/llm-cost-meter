@@ -1,0 +1,20 @@
+{
+  "id": "resp_example",
+  "object": "response",
+  "created_at": 1796119200,
+  "model": "gpt-6.2-sol",
+  "service_tier": "default",
+  "output": [],
+  "usage": {
+    "input_tokens": 10000,
+    "input_tokens_details": {
+      "cached_tokens": 8000,
+      "cache_write_tokens": 1000
+    },
+    "output_tokens": 500,
+    "output_tokens_details": {
+      "reasoning_tokens": 300
+    },
+    "total_tokens": 10500
+  }
+}
