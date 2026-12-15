@@ -23,7 +23,11 @@ def _day(value) -> str:
     if isinstance(value, bool):
         raise ParseError(f"bad timestamp {value!r}")
     if isinstance(value, int | float):
-        return dt.datetime.fromtimestamp(value, dt.UTC).date().isoformat()
+        try:
+            return dt.datetime.fromtimestamp(value, dt.UTC).date().isoformat()
+        except (ValueError, OverflowError, OSError):
+            # e.g. milliseconds where seconds are expected: year 58916 is out of range
+            raise ParseError(f"bad timestamp {value!r} (Unix seconds expected)") from None
     if isinstance(value, str):
         try:
             stamp = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -33,6 +37,16 @@ def _day(value) -> str:
             stamp = stamp.replace(tzinfo=dt.UTC)
         return stamp.astimezone(dt.UTC).date().isoformat()
     raise ParseError(f"bad timestamp {value!r}")
+
+
+def text_of(obj: dict, key: str) -> str | None:
+    """An optional string key (`model`, `project`); missing, null or empty is None."""
+    value = obj.get(key)
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        raise ParseError(f"{key} is not a string: {value!r}")
+    return value
 
 
 def day_of(obj: dict) -> str | None:

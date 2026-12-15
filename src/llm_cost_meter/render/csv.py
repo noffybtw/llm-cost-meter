@@ -20,6 +20,7 @@ HEADER = (
     "cache_write_long",
     "cache_read",
     "cost_usd",
+    "cost_usd_where_reported",
     "reported_cost_usd",
 )
 
@@ -46,6 +47,7 @@ def render(report: Report) -> str:
                     u.cache_write_long,
                     u.cache_read,
                     "" if b.priced_cost is None else usd(b.cost, 6),
+                    "" if b.computed_where_reported is None else usd(b.computed_where_reported, 6),
                     "" if b.reported is None else usd(b.reported, 6),
                 )
             )

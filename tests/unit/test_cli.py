@@ -1,16 +1,23 @@
 from __future__ import annotations
 
 import csv
+import json
+import os
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
+from decimal import Decimal
 from pathlib import Path
 
 from conftest import BAD
 
 from llm_cost_meter.cli import build_report, main
 from llm_cost_meter.render import svg
+from llm_cost_meter.render.csv import render as csv_render
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "samples"
+DEMO_CSV = ROOT / "results" / "20261215-demo-2" / "cost.csv"
 
 
 def test_demo_prints_the_table_and_writes_svg_and_csv(tmp_path, capsys):
@@ -59,7 +66,60 @@ def test_csv_total_row_matches_the_report(tmp_path):
 
 
 def test_svg_is_the_same_for_the_same_logs():
-    assert svg.render(build_report([SAMPLES])) == svg.render(build_report([SAMPLES]))
+    # Set and dict order of strings changes with the hash seed, so render in fresh interpreters
+    # with different seeds: within one process the same order would come out twice.
+    code = (
+        "import sys; from pathlib import Path; from llm_cost_meter.cli import build_report; "
+        "from llm_cost_meter.render import svg; "
+        "sys.stdout.write(svg.render(build_report([Path(sys.argv[1])])))"
+    )
+    outputs = {
+        subprocess.run(
+            [sys.executable, "-c", code, str(SAMPLES)],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2", "3", "4")
+    }
+    assert len(outputs) == 1
+
+
+def test_demo_csv_is_the_committed_raw_result_byte_for_byte():
+    # Pins every money cell of the demo, the reported column included.
+    assert csv_render(build_report([SAMPLES])) == DEMO_CSV.read_text()
+
+
+def test_caveats_fail_strict(tmp_path, capsys):
+    log = tmp_path / "x.jsonl"
+    base = {"type": "message", "model": "claude-opus-5-5", "usage": {"input_tokens": 1000000}}
+    fast = {**base, "usage": {**base["usage"], "speed": "fast"}}
+    no_split = {**base, "usage": {**base["usage"], "cache_creation_input_tokens": 1000000}}
+    for obj, note in ((fast, "speed=fast"), (no_split, "cache write lifetime unknown")):
+        log.write_text(json.dumps(obj) + "\n")
+        assert main(["report", str(log), "--out", str(tmp_path)]) == 0
+        assert main(["report", str(log), "--out", str(tmp_path), "--strict"]) == 1
+        assert note in capsys.readouterr().err
+    log.write_text(json.dumps(base) + "\n")
+    assert main(["report", str(log), "--out", str(tmp_path), "--strict"]) == 0
+
+
+def test_cost_where_reported_compares_like_with_like():
+    report = build_report([SAMPLES])
+    sonnet = report.by_model["claude-sonnet-5-5"]
+    # the CLI sample's sonnet records only; the Anthropic Messages sonnet record has no
+    # reported cost and stays out of this column
+    assert sonnet.computed_where_reported == sonnet.reported == Decimal("0.0235")
+    assert sonnet.cost > sonnet.computed_where_reported
+
+
+def test_an_unreadable_log_is_not_a_price_table_error(tmp_path, capsys):
+    folder = tmp_path / "logs.jsonl"
+    folder.mkdir()
+    (folder / "a.jsonl").mkdir()  # a folder named like a log: reading it fails
+    assert main(["report", str(folder), "--out", str(tmp_path / "out")]) == 2
+    assert "cannot read log" in capsys.readouterr().err
 
 
 def test_committed_demo_svg_is_what_the_demo_writes():

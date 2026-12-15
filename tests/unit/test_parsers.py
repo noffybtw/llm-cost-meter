@@ -77,3 +77,33 @@ def test_unpriced_model_is_never_a_silent_zero(prices):
     priced = price_record(parse_object(obj, "x"), prices)
     assert priced.cost is None
     assert priced.unpriced_reason == "model not in the price table"
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "message"),
+    [
+        ("ts", 1797069600000, "bad timestamp"),  # milliseconds, not seconds
+        ("ts", 10**20, "bad timestamp"),
+        ("model", ["claude-sonnet-5-5"], "model is not a string"),
+        ("project", {"name": "x"}, "project is not a string"),
+    ],
+)
+def test_a_bad_logger_key_skips_the_line_with_a_warning(tmp_path, key, value, message):
+    obj = json.loads((BAD / "cache_anthropic.json").read_text())
+    good = json.dumps(obj)
+    obj[key] = value
+    log = tmp_path / "x.jsonl"
+    log.write_text(json.dumps(obj) + "\n" + good + "\n")
+    report = build_report([log])
+    assert report.total.records == 1  # the good line still counts
+    ((warning),) = report.warnings
+    assert warning.kind == "invalid-line" and message in warning.message
+    assert warning.source.endswith("x.jsonl:1")
+    assert len(report.strict_failures()) == 1
+
+
+def test_the_same_file_given_twice_is_read_once():
+    log = BAD / "truncated_last_line.jsonl"
+    report = build_report([log, log, BAD / ".." / "bad_samples" / log.name])
+    assert report.total.records == 2
+    assert report.total.cost == Decimal("0.016")

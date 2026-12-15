@@ -22,6 +22,10 @@ class Bucket:
     usage: Usage = field(default_factory=Usage)
     cost: Decimal = Decimal(0)  # priced records only; unpriced ones are counted, not guessed
     reported: Decimal | None = None  # sum of the cost the tool reported, where it did
+    # computed cost of the same records that carry a reported cost, so the two compare like
+    # with like; None when one of them is unpriced (the comparison would be incomplete)
+    cost_beside_reported: Decimal | None = None
+    reported_unpriced: int = 0
 
     def add(self, item: Priced) -> None:
         rec = item.record
@@ -34,11 +38,22 @@ class Bucket:
             self.cost += item.cost
         if rec.reported_cost_usd is not None:
             self.reported = (self.reported or Decimal(0)) + rec.reported_cost_usd
+            if item.cost is None:
+                self.reported_unpriced += 1
+            else:
+                self.cost_beside_reported = (self.cost_beside_reported or Decimal(0)) + item.cost
 
     @property
     def priced_cost(self) -> Decimal | None:
         """Cost of the priced records; None when every record in the bucket is unpriced."""
         return None if self.records and self.unpriced == self.records else self.cost
+
+    @property
+    def computed_where_reported(self) -> Decimal | None:
+        """Computed cost of the records with a reported cost; None if not all of them priced."""
+        if self.reported is None or self.reported_unpriced:
+            return None
+        return self.cost_beside_reported or Decimal(0)
 
 
 @dataclass
@@ -53,12 +68,16 @@ class Report:
     warnings: list[LogWarning] = field(default_factory=list)
 
     def strict_failures(self) -> list[str]:
-        """Reasons `--strict` exits non-zero: anything that makes the total doubtful."""
+        """Reasons `--strict` exits non-zero: anything that makes the total doubtful.
+
+        Every caveat counts: each one says the cost may be wrong (a rate not applied, a
+        lifetime or tier guessed, a usage block that contradicts itself).
+        """
         out = [f"{p.record.source}: unpriced ({p.unpriced_reason})" for p in self.unpriced]
         out += [
-            f"{p.record.source}: inconsistent usage ({'; '.join(p.record.notes)})"
+            f"{p.record.source}: "
+            f"{'inconsistent usage' if p.record.inconsistent else 'caveat'} ({'; '.join(p.notes)})"
             for p in self.noted
-            if p.record.inconsistent
         ]
         out += [f"{w.source}: {w.message}" for w in self.warnings if w.kind in STRICT_KINDS]
         return out
@@ -79,6 +98,6 @@ def aggregate(items: list[Priced], warnings: list[LogWarning] | None = None) -> 
         report.by_day_model.setdefault(day_model, Bucket()).add(item)
         if item.cost is None:
             report.unpriced.append(item)
-        if rec.notes:
+        if item.notes:
             report.noted.append(item)
     return report

@@ -1,18 +1,7 @@
 {
-  "origin": "derived from claude-cli-error-auth.json (same keys); values of a successful call NOT SEEN LIVE",
-  "changed": [
-    "is_error",
-    "result",
-    "terminal_reason",
-    "stop_reason",
-    "duration_ms",
-    "duration_api_ms",
-    "total_cost_usd",
-    "usage.input_tokens",
-    "usage.output_tokens",
-    "usage.cache_creation_input_tokens",
-    "usage.cache_read_input_tokens"
-  ],
+  "command": "claude -p --model claude-sonnet-5-5 --output-format json --tools \"\" --strict-mcp-config --mcp-config '{\"mcpServers\":{}}' --restricted --safe-mode --disable-slash-commands --no-session-persistence (prompt on stdin)",
   "date": "2026-12-15",
-  "tool_version": "claude CLI 2.1.299"
+  "tool_version": "claude CLI 2.1.318",
+  "origin": "synthetic, key structure of a real success envelope captured 2026-12-15, CLI 2.1.318 (Claude Code)",
+  "note": "every value is invented; session_id and uuid are fixed placeholders; the strings of usage.iterations[].type, modelUsage.*.provider and modelUsage.*.costBasis are placeholders; costUSD is worked out from prices.toml and total_cost_usd is their sum"
 }

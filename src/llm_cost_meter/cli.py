@@ -4,8 +4,9 @@
   python -m llm_cost_meter report PATH...    JSONL files or folders of them
 
 Prints the table and writes cost.svg and cost.csv to --out. Exit 0; 1 with --strict when a record
-is unpriced, a usage block contradicts itself or a line was unreadable (a truncated last line
-does not count); 2 on a bad argument, a missing file or a malformed price file.
+is unpriced or priced with a caveat (the usage block contradicts itself or says a rate was used
+that is not applied) or a line was unreadable (a truncated last line does not count); 2 on a bad
+argument, a missing or unreadable file or a malformed price file.
 """
 
 from __future__ import annotations
@@ -16,14 +17,16 @@ from pathlib import Path
 
 from .aggregate import Report, aggregate
 from .calc import price_record
-from .parsers import read_logs
+from .parsers import LogRead, read_logs
 from .prices import PriceError, load_prices
 from .render import csv, svg, table
 
 
 def build_report(paths: list[Path], prices: Path | None = None) -> Report:
-    table_ = load_prices(prices)
-    logs = read_logs(paths)
+    return price_logs(read_logs(paths), load_prices(prices))
+
+
+def price_logs(logs: LogRead, table_) -> Report:
     return aggregate([price_record(r, table_) for r in logs.records], logs.warnings)
 
 
@@ -33,10 +36,16 @@ def run(paths: list[Path], prices: Path | None, out: Path, strict: bool) -> int:
         print(f"no such file or folder: {', '.join(map(str, missing))}", file=sys.stderr)
         return 2
     try:
-        report = build_report(paths, prices)
+        table_ = load_prices(prices)
     except (PriceError, OSError) as exc:
         print(f"price table error: {exc}", file=sys.stderr)
         return 2
+    try:
+        logs = read_logs(paths)
+    except OSError as exc:
+        print(f"cannot read log: {exc}", file=sys.stderr)
+        return 2
+    report = price_logs(logs, table_)
     out.mkdir(parents=True, exist_ok=True)
     (out / "cost.svg").write_text(svg.render(report), encoding="utf-8")
     (out / "cost.csv").write_text(csv.render(report), encoding="utf-8")

@@ -26,12 +26,12 @@ from llm_cost_meter.records import Usage
             Usage(input=1000, output=100, cache_write=2000, cache_read=50000),
             "0.013",
         ),
-        # 10*4 + 200*20 + 3000*5 + 40000*0.20 = 27040 per MTok
+        # modelUsage counters, all writes 1h: 10*4 + 200*20 + 3000*8 + 40000*0.20 = 36040 per MTok
         (
             "cache_claude_cli.json",
             "claude-cli",
-            Usage(input=10, output=200, cache_write=3000, cache_read=40000),
-            "0.02704",
+            Usage(input=10, output=200, cache_write_long=3000, cache_read=40000),
+            "0.03604",
         ),
         # (10000 - 8000 - 1000)*2 + 500*10 + 1000*2.50 + 8000*0.10 = 10300 per MTok
         (
@@ -93,3 +93,39 @@ def test_data_residency_and_tiers_are_noted_not_hidden():
     notes = parse_object(obj, "x").notes
     assert any("inference_geo=us" in n for n in notes)
     assert any("service_tier=priority" in n for n in notes)
+
+
+def test_cache_writes_without_a_split_are_priced_at_5m_with_a_note(prices):
+    obj = load_bad("cache_anthropic.json")
+    del obj["usage"]["cache_creation"]
+    record = parse_object(obj, "x")
+    assert record.usage.cache_write == 2000 and record.usage.cache_write_long == 0
+    assert record.notes == ("cache write lifetime unknown: all writes priced at the 5-minute rate",)
+    assert price_record(record, prices).cost == Decimal("0.013")  # 2000 * 2.50, not free
+
+
+def test_a_split_without_its_total_is_kept_not_made_free(prices):
+    obj = load_bad("cache_anthropic.json")
+    del obj["usage"]["cache_creation_input_tokens"]
+    obj["usage"]["cache_creation"] = {"ephemeral_1h_input_tokens": 1_000_000}
+    record = parse_object(obj, "x")
+    assert record.usage.cache_write_long == 1_000_000 and not record.inconsistent
+    # 1000*2 + 100*10 + 1000000*4 + 50000*0.10 = 4008000 per MTok
+    assert price_record(record, prices).cost == Decimal("4.008")
+    obj["usage"]["cache_creation_input_tokens"] = 10  # a total smaller than its split
+    record = parse_object(obj, "x")
+    assert record.usage.cache_write_long == 1_000_000 and record.inconsistent
+
+
+def test_anthropic_speed_is_noted():
+    obj = load_bad("cache_anthropic.json")
+    obj["usage"]["speed"] = "fast"
+    assert parse_object(obj, "x").notes == ("speed=fast: priced at standard rates",)
+
+
+def test_openai_service_tier_is_noted():
+    obj = load_bad("cache_openai_responses.json")
+    obj["service_tier"] = "flex"
+    assert parse_object(obj, "x").notes == ("service_tier=flex: priced at standard rates",)
+    obj["service_tier"] = "default"
+    assert parse_object(obj, "x").notes == ()

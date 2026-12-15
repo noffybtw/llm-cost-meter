@@ -17,7 +17,7 @@ whether a write used the 30-minute or the 12-hour lifetime: all writes get the 3
 from __future__ import annotations
 
 from ..records import Record, Usage
-from .common import count, day_of
+from .common import count, day_of, text_of
 
 RESPONSES = "openai-responses"
 CHAT = "openai-chat"
@@ -58,9 +58,9 @@ def parse(obj: dict, source: str, shape: str) -> Record:
     return Record(
         source=source,
         shape=shape,
-        model=obj.get("model") or None,
+        model=text_of(obj, "model"),
         day=day_of(obj),
-        project=obj.get("project") or None,
+        project=text_of(obj, "project"),
         usage=Usage(
             input=max(0, total_in - cached - written),
             output=out,

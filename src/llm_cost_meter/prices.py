@@ -56,7 +56,10 @@ def _rates(table: dict, where: str) -> Rates:
 
 
 def parse_prices(text: str) -> dict[str, Price]:
-    data = tomllib.loads(text)
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        raise PriceError(f"not valid TOML: {exc}") from None
     table: dict[str, Price] = {}
     for n, row in enumerate(data.get("model", []), 1):
         mid = row.get("id")

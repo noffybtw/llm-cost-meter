@@ -1,8 +1,9 @@
 """Read JSONL usage logs: one provider object per line, shape detected per line.
 
 A log line is the object the provider returned, plus optional keys the logger adds: `ts`
-(ISO 8601 or Unix seconds), `project`, and `model` (needed for the Claude Code CLI envelope,
-which does not name its model).
+(ISO 8601 or Unix seconds) and `project`; the Claude Code CLI envelope has no timestamp, so its
+`ts` must come from the logger. A successful CLI envelope names its models in `modelUsage`; a
+logger `model` key is used only when `modelUsage` is empty (a failed call).
 """
 
 from __future__ import annotations
@@ -33,16 +34,29 @@ class LogRead:
     warnings: list[LogWarning] = field(default_factory=list)
 
 
-def parse_object(obj: dict, source: str) -> Record | None:
-    """The record for one decoded line, or None if no parser knows the shape."""
+def parse_line(obj: dict, source: str) -> list[Record] | None:
+    """The records of one decoded line, or None if no parser knows the shape.
+
+    One line can hold several records: a CLI envelope gives one per model it used.
+    """
     if claude_cli.matches(obj):
         return claude_cli.parse(obj, source)
     if anthropic.matches(obj):
-        return anthropic.parse(obj, source)
+        return [anthropic.parse(obj, source)]
     shape = openai.matches(obj)
     if shape:
-        return openai.parse(obj, source, shape)
+        return [openai.parse(obj, source, shape)]
     return None
+
+
+def parse_object(obj: dict, source: str) -> Record | None:
+    """The one record of a line that holds exactly one (tests and single-model lines)."""
+    records = parse_line(obj, source)
+    if records is None:
+        return None
+    if len(records) != 1:
+        raise ValueError(f"{source}: {len(records)} records in one line")
+    return records[0]
 
 
 def read_text(text: str, name: str, out: LogRead) -> None:
@@ -69,20 +83,25 @@ def read_text(text: str, name: str, out: LogRead) -> None:
             out.warnings.append(LogWarning(source, "invalid-line", "not a JSON object"))
             continue
         try:
-            record = parse_object(obj, source)
+            records = parse_line(obj, source)
         except ParseError as exc:
             out.warnings.append(LogWarning(source, "invalid-line", str(exc)))
             continue
-        if record is None:
+        if records is None:
             out.warnings.append(LogWarning(source, "unknown-shape", "no parser for this log shape"))
             continue
-        out.records.append(record)
+        out.records.extend(records)
 
 
 def log_files(paths: list[Path]) -> list[Path]:
+    """The log files under `paths`, each once: a file named twice is not counted twice."""
     files: list[Path] = []
+    seen: set[Path] = set()
     for path in paths:
-        files.extend(sorted(path.rglob("*.jsonl")) if path.is_dir() else [path])
+        for file in sorted(path.rglob("*.jsonl")) if path.is_dir() else [path]:
+            if file.resolve() not in seen:
+                seen.add(file.resolve())
+                files.append(file)
     return files
 
 

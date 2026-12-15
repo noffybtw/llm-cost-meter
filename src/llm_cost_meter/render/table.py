@@ -20,15 +20,18 @@ def _row(key: str, b: Bucket, width: int, reported: bool) -> str:
         str(b.unpriced),
     ]
     if reported:
-        cells.append(usd(b.reported))
-    return key.ljust(width) + "".join(c.rjust(13) for c in cells)
+        cells += [usd(b.computed_where_reported), usd(b.reported)]
+    line = key.ljust(width) + "".join(c.rjust(13) for c in cells[:7])
+    if reported:
+        line += cells[7].rjust(21) + cells[8].rjust(13)
+    return line
 
 
 def _section(title: str, groups: dict[str, Bucket], total: Bucket, reported: bool) -> list[str]:
     width = max([len(k) for k in groups] + [len(title), 5]) + 2
     head = title.ljust(width) + "".join(c.rjust(13) for c in COLUMNS)
     if reported:
-        head += "reported USD".rjust(13)
+        head += "cost where reported".rjust(21) + "reported USD".rjust(13)
     lines = [head, "-" * len(head)]
     lines += [_row(k, groups[k], width, reported) for k in sorted(groups)]
     lines.append(_row("total", total, width, reported))
@@ -41,7 +44,11 @@ def render(report: Report) -> str:
     if reported:
         out.append(
             "reported USD = cost the Claude Code CLI reported (API-equivalent, not money paid "
-            "under a subscription)."
+            "under a subscription);"
+        )
+        out.append(
+            "cost where reported = cost USD of only the records that carry a reported cost "
+            "(- if one of them is unpriced)."
         )
     for title, groups in (
         ("model", report.by_model),
@@ -57,7 +64,7 @@ def render(report: Report) -> str:
     if report.noted:
         out += ["", f"Priced with a caveat: {len(report.noted)}"]
         for p in report.noted:
-            out.append(f"  {p.record.source}  {'; '.join(p.record.notes)}")
+            out.append(f"  {p.record.source}  {p.record.model or '-'}  {'; '.join(p.notes)}")
     if report.warnings:
         out += ["", f"Skipped lines: {len(report.warnings)}"]
         for w in report.warnings:

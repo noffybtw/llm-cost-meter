@@ -49,3 +49,7 @@ class Record:
     is_error: bool = False
     notes: tuple[str, ...] = field(default_factory=tuple)  # pricing caveats for this record
     inconsistent: bool = False  # the usage block contradicts itself (see notes)
+    # One Usage per API request when the log breaks the record down (CLI `usage.iterations`);
+    # they add up to `usage`. None: `usage` is one request, or `turns` requests not broken down.
+    requests: tuple[Usage, ...] | None = None
+    turns: int = 1  # API requests summed into `usage`
